@@ -1,0 +1,13 @@
+# ==========================================
+# TEAM B — MODEL PLATFORM AND APPLICATION
+# ==========================================
+
+# Modules 1, 2 and 3 — Gateway
+/gateway/ @Solangeilinga @lagrace-dev
+
+# Module 4 — Student interface and deployment
+/app/ @vinoria-sawdogo @Laryconseiga
+/deploy/ @vinoria-sawdogo @Laryconseiga
+
+# Team documentation
+/docs/team-B.md @Solangeilinga
