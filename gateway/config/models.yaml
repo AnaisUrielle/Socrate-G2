@@ -1,0 +1,49 @@
+# Catalogue des modèles configurés pour le gateway Socrate-G2.
+# Profils autorisés par contracts / BaseProvider :
+# - "slm" : modèle local (coût nul : price_in = 0.0, price_out = 0.0)
+# - "api" : modèle distant via API (tarification par million de tokens)
+
+defaults:
+  profile: slm
+  max_tokens: 512
+  temperature: 0.7
+  timeout_s: 120.0
+
+models:
+  # ------------------------------------------------------------------
+  # 1. SLM local existant (T5a - OllamaProvider)
+  # ------------------------------------------------------------------
+  ollama-llama3-3b:
+    provider: ollama
+    profile: slm
+    model: llama3.2:3b
+    base_url: http://localhost:11434
+    price_in: 0.0
+    price_out: 0.0
+    timeout_s: 120.0
+
+  # ------------------------------------------------------------------
+  # 2. Exemple pour le 2e SLM local (T5b - à ajuster après réunion)
+  # ------------------------------------------------------------------
+  local-slm-2-example:
+    provider: ollama # ou le 2e backend local retenu pour le benchmark
+    profile: slm
+    model: qwen2.5-coder:3b # exemple de 2e SLM local à valider avec l'équipe
+    base_url: http://localhost:11434
+    price_in: 0.0
+    price_out: 0.0
+    timeout_s: 30.0
+
+  # ------------------------------------------------------------------
+  # 3. Exemple pour le futur provider API externe (T4 - ApiProvider)
+  # ------------------------------------------------------------------
+  # api-external-example:
+  #   provider: api
+  #   profile: api
+  #   model: meta-llama/llama-3.1-8b-instruct:free # exemple OpenRouter
+  #   base_url_env: LLM_API_BASE_URL
+  #   api_key_env: LLM_API_KEY
+  #   price_in: 0.0
+  #   price_out: 0.0
+  #   timeout_s: 30.0 
+    
