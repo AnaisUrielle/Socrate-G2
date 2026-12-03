@@ -1,0 +1,30 @@
+services:
+  gateway:
+    # Image published by CI. If it is not available, Compose builds it locally.
+    image: ghcr.io/anaisurielle/socrate-g2:latest
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false # the stack must start with no .env (FakeProvider)
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      DB_PATH: /data/socrate.db # align the variable name with Solange's T2
+    volumes:
+      - socrate-data:/data
+
+  # Optional: only started with `docker compose --profile slm up`
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["slm"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  socrate-data:
+  ollama-models:
