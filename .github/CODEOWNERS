@@ -1,13 +1,50 @@
 # ==========================================
 # TEAM B — MODEL PLATFORM AND APPLICATION
 # ==========================================
+# Two names per line: the member who writes the code, and the module owner who
+# reviews it. An author cannot approve their own PR, so the owner approves.
+# Module owners: 1 = Solange, 2 = Vinoria, 3 = Lagrâce, 4 = Larissa.
+#
+# BEFORE PUSHING: check the GitHub usernames on the PR pages (#4 for Lagrâce,
+# #7 for Vinoria). An unknown username makes GitHub ignore the line.
+# The LAST matching rule wins, so the default rule comes first.
 
-# Modules 1, 2 and 3 — Gateway
+# Default for other files under gateway/ (module 3: HTTP service)
 /gateway/ @Solangeilinga @lagrace-dev
 
-# Module 4 — Student interface and deployment
-/app/ @vinoria-sawdogo @Laryconseiga
-/deploy/ @vinoria-sawdogo @Laryconseiga
+# Module 1 — Local SLM providers and benchmark (code: Larissa, owner: Solange)
+/gateway/providers/ollama.py @Laryconseiga @Solangeilinga
+/gateway/models.yaml @Laryconseiga @Solangeilinga
+/docs/benchmark-slm.md @Laryconseiga @Solangeilinga
+/tests/gateway/test_ollama_provider.py @Laryconseiga @Solangeilinga
 
-# Team documentation
-/docs/team-B.md @Solangeilinga
+# Provider base layer shared by modules 1 and 2 (written by Larissa)
+/gateway/providers/__init__.py @Laryconseiga @lagrace-dev
+/gateway/providers/base.py @Laryconseiga @lagrace-dev
+/gateway/providers/errors.py @Laryconseiga @lagrace-dev
+/tests/gateway/test_provider_contract.py @Laryconseiga @lagrace-dev
+
+# Module 2 — API provider and SLM-first router (code: Lagrâce, owner: Vinoria)
+/gateway/providers/api_provider.py @lagrace-dev @vinoria-sawadogo
+/gateway/router.py @lagrace-dev @vinoria-sawadogo
+/gateway/router_config.yaml @lagrace-dev @vinoria-sawadogo
+/tests/gateway/test_api_provider.py @lagrace-dev @vinoria-sawadogo
+
+# Module 3 — HTTP service (code: Solange, owner: Lagrâce)
+/gateway/main.py @Solangeilinga @lagrace-dev
+/gateway/store.py @Solangeilinga @lagrace-dev
+/gateway/cost.py @Solangeilinga @lagrace-dev
+/gateway/logging_provider.py @Solangeilinga @lagrace-dev
+/gateway/placeholder_engine.py @Solangeilinga @lagrace-dev
+/gateway/export_openapi.py @Solangeilinga @lagrace-dev
+/tests/gateway/test_store.py @Solangeilinga @lagrace-dev
+/tests/gateway/test_chat_contract.py @Solangeilinga @lagrace-dev
+
+# Module 4 — Student interface and continuous delivery (code: Vinoria, owner: Larissa)
+/app/ @vinoria-sawadogo @Laryconseiga
+/deploy/ @vinoria-sawadogo @Laryconseiga
+/docker-compose.yml @vinoria-sawadogo @Laryconseiga
+/.github/workflows/publish.yml @vinoria-sawadogo @Laryconseiga
+
+# Team documentation (any Team B member can approve)
+/docs/team-B.md @Solangeilinga @Laryconseiga @lagrace-dev @vinoria-sawadogo
