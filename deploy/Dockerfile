@@ -3,7 +3,8 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    APP_MODULE=deploy.placeholder:app
+    APP_MODULE=deploy.placeholder:app \
+    DB_PATH=/data/socrate.db
 
 WORKDIR /app
 
