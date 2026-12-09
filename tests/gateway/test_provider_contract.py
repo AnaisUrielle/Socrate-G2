@@ -60,6 +60,23 @@ def _stubbed_ollama(**kwargs) -> OllamaProvider:
     client = httpx.Client(transport=httpx.MockTransport(handler))
     return OllamaProvider("llama3.2:3b", client=client, **kwargs)
 
+def _stubbed_deepseek(**kwargs) -> OllamaProvider:
+    """Second SLM local (DeepSeek Coder) branché sur un faux serveur."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "model": "deepseek-coder:1.3b",
+                "message": {"role": "assistant", "content": "Quelle valeur retourne test_avg ?"},
+                "prompt_eval_count": 24,
+                "eval_count": 8,
+                "done": True,
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    return OllamaProvider("deepseek-coder:1.3b", client=client, **kwargs)
 
 def _echo() -> EchoProvider:
     return EchoProvider(name="echo", model="echo-1", profile="slm")
@@ -70,12 +87,14 @@ ALL_PROVIDERS = [
     pytest.param(FakeProvider, id="fake"),
     pytest.param(_echo, id="echo"),
     pytest.param(_stubbed_ollama, id="ollama"),
+    pytest.param(_stubbed_deepseek, id="deepseek-coder"),
 ]
 
 #: Les providers bâtis sur le socle, qui ont en plus ses garanties.
 BASE_PROVIDERS = [
     pytest.param(_echo, id="echo"),
     pytest.param(_stubbed_ollama, id="ollama"),
+    pytest.param(_stubbed_deepseek, id="deepseek-coder"),
 ]
 
 
