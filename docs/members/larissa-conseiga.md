@@ -1,99 +1,122 @@
-# Journal - Larissa CONSEIGA (Équipe B, plateforme & providers)
+# Log - Larissa CONSEIGA (Team B, platform & providers)
 
-Mes tâches (objectif 12/12/2026) :
+My tasks (due 2026-12-12):
 
-- **T5a** — `OllamaProvider` de base et premier SLM local
-- **T6a** — script de benchmark (latence p50/p95, mémoire, sortie CSV)
-- **T6b** — benchmark sur les deux quantisations (Q4/Q8) et synthèse écrite
+- **T5a** — base `OllamaProvider` and first local SLM
+- **T6a** — benchmark script (p50/p95 latency, memory, CSV output)
+- **T6b** — benchmark both quantisations (Q4/Q8) and write the synthesis
 
-Pour chaque tâche je note : l'état du dépôt avant, ce que j'ai fait, l'état
-après, et ce que ça change pour les autres.
-
----
-
-## 03/12/2026 — Prise en main
-
-**Avant** — La branche `main` ne contient que des dossiers vides : aucun code,
-seuls les templates GitHub sont remplis. Le code de départ (les contrats
-partagés entre les équipes) est sur une branche non encore fusionnée.
-
-**Fait** — Exploration du dépôt et lecture des contrats pour comprendre ce que
-mon provider doit respecter. Vérification que ma machine peut faire tourner un
-modèle en local. Préparation de mon plan de travail sur les trois tâches.
-
-**Après** — Je sais ce que j'ai à produire et dans quel ordre. Rien n'est
-encore codé.
-
-**Impact** — Je ne peux pas commencer T5a tant que les contrats ne sont pas
-fusionnés dans `main` : c'est un préalable pour toute l'équipe, pas seulement
-pour moi.
+For each task I record: the state of the repository before, what I did, the
+state after, and what it changes for everyone else.
 
 ---
 
-## T5a — `OllamaProvider` et premier SLM local
+## 2026-12-03 — Getting started
 
-*03 au 04/12/2026*
+**Before** — `main` holds nothing but empty folders: no code, only the GitHub
+templates are filled in. The starting code — the contracts shared between the
+teams — sits on a branch that has not been merged yet.
 
-**Avant** — Aucun provider dans le dépôt. Les contrats, qui définissent ce
-qu'un provider doit renvoyer, étaient encore sur une branche non fusionnée.
-Ollama n'était pas installé sur ma machine.
+**Done** — Explored the repository and read the contracts to understand what my
+provider has to honour. Checked that my machine can run a model locally.
+Prepared my plan across the three tasks.
 
-**Fait** — Écrit un socle commun aux providers (`BaseProvider`), qui porte la
-mesure de latence, le comptage des tokens, le calcul du coût et la gestion des
-erreurs. Chaque provider n'implémente plus que l'appel brut au modèle. Écrit
-ensuite `OllamaProvider` par-dessus, et six exceptions communes. Installé
-Ollama en local, sans droits administrateur, puis vérifié le tout contre un
-vrai modèle (`qwen2.5-coder:0.5b`) tournant sur ma carte NVIDIA.
+**After** — I know what I have to produce, and in what order. Nothing is coded
+yet.
 
-**Après** — 52 tests passent. Le provider renvoie bien une latence réellement
-mesurée, des tokens réellement lus de la réponse du serveur, et un coût nul
-pour un modèle local. Branche `feat/gateway-provider-base` poussée.
-
-**Impact** — Lagrâce a construit son `ApiProvider` directement sur ce socle :
-elle n'a eu qu'une seule méthode à écrire. Solange n'a qu'un seul type
-d'erreur à intercepter dans `/chat`, quel que soit le provider. Et comme la
-latence et le coût sont calculés au même endroit pour tous, les chiffres d'un
-modèle local et d'une API sont comparables.
+**Impact** — I cannot start T5a until the contracts are merged into `main`: that
+is a prerequisite for the whole team, not just for me.
 
 ---
 
-## T6a — Script de benchmark
+## T5a — `OllamaProvider` and first local SLM
 
-*06/12/2026*
+*2026-12-03 to 2026-12-04*
 
-**Avant** — Le socle existait, mais rien ne permettait de mesurer un provider.
-Aucun chiffre pour comparer deux modèles.
+**Before** — No provider in the repository. The contracts, which define what a
+provider must return, were still on an unmerged branch. Ollama was not installed
+on my machine.
 
-**Fait** — Écrit un banc de mesure qui prend n'importe quel provider et
-produit un CSV brut, une ligne par appel : latence, tokens, débit, coût,
-mémoire. Six prompts figés et versionnés, imitant un étudiant qui décrit un
-bug. Les appels de chauffe sont exclus des résultats, parce que le premier
-appel charge le modèle en mémoire et coûte 2,7 secondes contre 81 ms ensuite :
-les inclure rendrait la médiane fausse.
+**Done** — Wrote a shared foundation for providers (`BaseProvider`) that carries
+latency measurement, token counting, cost calculation and error handling. Each
+provider now implements only the raw call to the model. Wrote `OllamaProvider` on
+top of it, plus six shared exceptions. Installed Ollama locally, without
+administrator rights, then verified the whole thing against a real model
+(`qwen2.5-coder:0.5b`) running on my NVIDIA card.
 
-Deux corrections importantes trouvées en testant :
+**After** — 52 tests pass. The provider returns a latency that is genuinely
+measured, token counts genuinely read from the server's response, and zero cost
+for a local model. Branch `feat/gateway-provider-base` pushed.
 
-- la mémoire doit être mesurée sur le serveur de modèles, pas sur le script ;
-- et sur **tout l'arbre de processus**, car Ollama ne charge pas le modèle
-  lui-même mais le confie à un processus fils. Mesurer le seul parent donnait
-  47 Mio au lieu de 644.
+**Impact** — Lagrâce built her `ApiProvider` straight onto this foundation: she
+had a single method to write. Solange has one error type to catch in `/chat`,
+whichever provider is behind it. And because latency and cost are computed in the
+same place for everyone, the figures for a local model and for an API are
+comparable.
 
-**Après** — 91 tests passent. Le banc tourne aussi bien sur GPU qu'avec un
-faux provider, donc sans matériel ni clé d'API. Commit prêt sur la branche
+---
+
+## T6a — Benchmark script
+
+*2026-12-06*
+
+**Before** — The foundation existed, but nothing could measure a provider. No
+figures with which to compare two models.
+
+**Done** — Wrote a harness that takes any provider and produces a raw CSV, one
+row per call: latency, tokens, throughput, cost, memory. Six frozen, versioned
+prompts that mimic a student describing a bug. Warm-up calls are excluded from
+the results, because the first call loads the model into memory and costs
+2.7 seconds against 81 ms afterwards: including it would make the median wrong.
+
+Two important corrections found while testing:
+
+- memory must be measured on the model server, not on the script;
+- and across the **whole process tree**, because Ollama does not load the model
+  itself but hands it to a child process. Measuring only the parent gave
+  47 MiB instead of 644.
+
+**After** — 91 tests pass. The harness runs on GPU and against a fake provider
+alike, so it needs neither hardware nor an API key. Commit ready on branch
 `feat/gateway-bench`.
 
-**Impact** — Lagrâce pourra mesurer son `ApiProvider` avec le même outil, sans
-rien réécrire, puisque le banc est écrit contre l'interface et non contre
-Ollama. Et T6b n'a plus qu'à exploiter le CSV produit.
+**Impact** — Lagrâce will be able to measure her `ApiProvider` with the same
+tool, rewriting nothing, because the harness is written against the interface and
+not against Ollama. And T6b only has to exploit the CSV it produces.
 
 ---
 
-## T6b — Benchmark Q4/Q8 et synthèse
+## T6b — Q4/Q8 benchmark and synthesis
 
-**Avant** —
+*2026-12-07 to 2026-12-09*
 
-**Fait** —
+**Before** — The harness existed but had only ever run against a 0.5B model, as a
+self-check. No figures on a model actually usable by the tutor, and therefore no
+basis on which to choose a quantisation. Neither quantisation was downloaded.
 
-**Après** —
+**Done** — Chose `qwen2.5-coder:3b-instruct`, a model that can code and whose Q8
+fits on my 8 GB card, then downloaded both quantisations. Ran three campaigns per
+quantisation — 6 prompts × 10 measured calls, warm-ups excluded — and wrote the
+synthesis in `docs/bench/t6b-quantisation.md`.
 
-**Impact** —
+Two problems had to be solved before the figures could be trusted:
+
+- the VRAM column stayed empty because `nvidia-smi` was failing on a driver
+  version mismatch; a reboot realigned it;
+- and my first Q8 reading was wrong — 5615 MiB instead of 3457 — because Q4 was
+  still resident in VRAM. `nvidia-smi` reports the whole card, not one model, so
+  the protocol now requires unloading every other model first.
+
+**After** — Q4 is 20 % faster at the median, gives 20 % more throughput and uses
+1.3 GB less VRAM, leaving 5.8 GB free instead of 4.5. The medians move by under
+2 % across the three campaigns, so the result does not depend on one run.
+**Recommendation: `qwen2.5-coder:3b-instruct-q4_K_M`.** The synthesis also states
+what the figures do *not* show: answer quality was not evaluated, and cost is
+zero because a local model is not billed per token.
+
+**Impact** — Team B has a default SLM to declare in `models.yaml`, and the
+reasoning behind it is written down rather than being a matter of taste. The
+VRAM freed by Q4 is what leaves room for a longer context or a second model.
+Teams A and C can evaluate answer quality on a model that has been chosen and
+measured, and when Lagrâce's `ApiProvider` goes through the same harness, local
+and API figures will be comparable on latency and on cost.
