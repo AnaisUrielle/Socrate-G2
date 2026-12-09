@@ -1,0 +1,15 @@
+# Team A: Socratic engine
+/engine/                   @johannehasley-code @kenzabenjellounpro @Shin-Yuro @a37667554-cpu
+/engine/sandbox/           @johannehasley-code @kenzabenjellounpro
+/engine/classify/          @kenzabenjellounpro @johannehasley-code
+/engine/policy/            @Shin-Yuro @a37667554-cpu @johannehasley-code
+/engine/guardrails/        @a37667554-cpu @Shin-Yuro @johannehasley-code
+/engine/prompts.py         @johannehasley-code @Shin-Yuro
+/tests/engine/             @johannehasley-code @kenzabenjellounpro @Shin-Yuro @a37667554-cpu
+
+# Prompts: written by A, validated by C
+/prompts/                  @johannehasley-code @AnaisUrielle
+
+# Contracts and RFCs: one member of each team
+/contracts/                @johannehasley-code @Solangeilinga @AnaisUrielle
+/docs/rfc/                 @johannehasley-code @Solangeilinga @AnaisUrielle
