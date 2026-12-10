@@ -11,10 +11,13 @@
 /gateway/ @Solangeilinga @lagrace-dev
 
 # Module 1 — Local SLM providers and benchmark (owner: Larissa, second reviewer: Solange)
+# Module 1 — Local SLM providers and benchmark (owner: Larissa, second reviewer: Solange)
 /gateway/providers/ollama.py @Laryconseiga @Solangeilinga
-/gateway/models.yaml @Laryconseiga @Solangeilinga
-/docs/benchmark-slm.md @Laryconseiga @Solangeilinga
+/gateway/config/models.yaml @Laryconseiga @Solangeilinga
+/gateway/bench/ @Laryconseiga @Solangeilinga
+/docs/bench/ @Laryconseiga @Solangeilinga
 /tests/gateway/test_ollama_provider.py @Laryconseiga @Solangeilinga
+/tests/gateway/test_bench.py @Laryconseiga @Solangeilinga
 
 # Provider base layer shared by modules 1 and 2 (written by Larissa)
 /gateway/providers/__init__.py @Laryconseiga @lagrace-dev
