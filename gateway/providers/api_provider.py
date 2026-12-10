@@ -52,14 +52,28 @@ class ApiProvider(BaseProvider):
             price_out=price_out,
             timeout_s=timeout_s,
         )
+        resolved_key = (
+            api_key
+            if api_key is not None
+            else (os.getenv(api_key_env) or os.getenv("LLM_API_KEY") or "")
+        ).strip()
+        if not resolved_key:
+            raise ValueError(
+                f"Clé API manquante : renseignez `api_key` ou la variable d'environnement "
+                f"`{api_key_env}` / `LLM_API_KEY`."
+            )
+
         self.base_url = base_url.rstrip("/")
-        self.api_key = api_key if api_key is not None else os.getenv(api_key_env, "")
+        self.api_key = resolved_key
         self.max_retries = max(0, int(max_retries))
         self.backoff_s = max(0.0, float(backoff_s))
         self.max_requests = max_requests
         self.max_tokens_budget = max_tokens_budget
         self._requests_used = 0
         self._tokens_used = 0
+        self.last_attempts: int = 0
+        self.last_attempt_latency_ms: float = 0.0
+        self._owns_client = client is None
         self._client = client or httpx.Client(timeout=self.timeout_s)
 
     # Quotas
@@ -85,16 +99,41 @@ class ApiProvider(BaseProvider):
         self._requests_used += 1
         self._tokens_used += max(0, input_tokens) + max(0, output_tokens)
 
+    @staticmethod
+    def _retry_delay_s(
+        exc: ProviderError,
+        attempt: int,
+        backoff_s: float,
+        retry_after_s: Optional[float] = None,
+    ) -> float:
+        default_delay = backoff_s * (2**attempt)
+        if isinstance(exc, ProviderRateLimited) and retry_after_s is not None:
+            return max(0.0, retry_after_s)
+        return default_delay
+
+    @staticmethod
+    def _parse_retry_after(response: httpx.Response) -> Optional[float]:
+        header = response.headers.get("Retry-After")
+        if not header:
+            return None
+        try:
+            val = float(header.strip())
+            return val if val >= 0 else None
+        except ValueError:
+            return None
+
     # Erreurs HTTP
     def _map_http_error(self, response: httpx.Response) -> ProviderError:
         status = response.status_code
-        detail = response.text[:300]  # limite la taille du message d'erreur
+        detail = response.text[:300]
         if status == 429:
-            return ProviderRateLimited(
+            err = ProviderRateLimited(
                 f"Limite de débit ou quota dépassé (HTTP 429) : {detail}",
                 provider=self.name,
                 model=self.model,
             )
+            err._retry_after_s = self._parse_retry_after(response)  # type: ignore[attr-defined]
+            return err
         if status in (401, 403):
             return ProviderError(
                 f"Authentification refusée (HTTP {status}), vérifier la clé API : {detail}",
@@ -126,9 +165,10 @@ class ApiProvider(BaseProvider):
         max_tokens: int,
         temperature: float,
     ) -> RawCompletion:
-        headers: dict[str, str] = {"Content-Type": "application/json"}
-        if self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key}"
+        headers: dict[str, str] = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self.api_key}",
+        }
 
         payload: dict[str, Any] = {
             "model": self.model,
@@ -188,9 +228,7 @@ class ApiProvider(BaseProvider):
             output_tokens=int(usage.get("completion_tokens") or 0),
         )
 
-    
     # Appel avec quotas et retries (point d'entrée appelé par BaseProvider)
-    
     def _call(
         self,
         messages: list[Message],
@@ -200,16 +238,36 @@ class ApiProvider(BaseProvider):
         self._check_quota_before_call(max_tokens)
         attempt = 0
         while True:
+            t0 = time.perf_counter()
             try:
                 raw = self._send_once(messages, max_tokens, temperature)
-            except (ProviderRateLimited, ProviderUnavailable, ProviderTimeout):
+            except (ProviderRateLimited, ProviderUnavailable, ProviderTimeout) as exc:
+                self.last_attempt_latency_ms = (time.perf_counter() - t0) * 1000.0
+                self.last_attempts = attempt + 1
                 if attempt >= self.max_retries:
                     raise
-                time.sleep(self.backoff_s * (2 ** attempt))
+                retry_after = getattr(exc, "_retry_after_s", None)
+                delay = self._retry_delay_s(exc, attempt, self.backoff_s, retry_after)
+                if delay > 0:
+                    time.sleep(delay)
                 attempt += 1
                 continue
+
+            self.last_attempt_latency_ms = (time.perf_counter() - t0) * 1000.0
+            self.last_attempts = attempt + 1
             self._record_usage(raw.input_tokens, raw.output_tokens)
             return raw
+
+    def close(self) -> None:
+        """Ferme le client HTTP si ce provider en est propriétaire."""
+        if self._owns_client:
+            self._client.close()
+
+    def __enter__(self) -> "ApiProvider":
+        return self
+
+    def __exit__(self, *exc_info: object) -> None:
+        self.close()
 
 
 # Alias de compatibilité avec l'ancien nom de la classe.
