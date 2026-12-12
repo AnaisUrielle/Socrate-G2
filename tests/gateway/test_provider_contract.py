@@ -15,6 +15,7 @@ import pytest
 
 from contracts import FakeProvider, Message, Provider, ProviderResponse
 from gateway.providers import BaseProvider, OllamaProvider, ProviderError, RawCompletion
+from gateway.providers.api_provider import ApiProvider
 
 PROMPT = [Message(role="user", content="mon code échoue sur le test test_avg")]
 
@@ -61,6 +62,31 @@ def _stubbed_ollama(**kwargs) -> OllamaProvider:
     return OllamaProvider("llama3.2:3b", client=client, **kwargs)
 
 
+def _stubbed_api(**kwargs) -> ApiProvider:
+    """ApiProvider branché sur un faux serveur OpenAI-compatible."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "model": "gpt-4o-mini",
+                "choices": [
+                    {"message": {"role": "assistant", "content": "Piste de réflexion."}}
+                ],
+                "usage": {"prompt_tokens": 18, "completion_tokens": 6},
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    return ApiProvider(
+        name="api",
+        model="gpt-4o-mini",
+        api_key="test-key",
+        client=client,
+        **kwargs,
+    )
+
+
 def _echo() -> EchoProvider:
     return EchoProvider(name="echo", model="echo-1", profile="slm")
 
@@ -70,12 +96,14 @@ ALL_PROVIDERS = [
     pytest.param(FakeProvider, id="fake"),
     pytest.param(_echo, id="echo"),
     pytest.param(_stubbed_ollama, id="ollama"),
+    pytest.param(_stubbed_api, id="api"),
 ]
 
 #: Les providers bâtis sur le socle, qui ont en plus ses garanties.
 BASE_PROVIDERS = [
     pytest.param(_echo, id="echo"),
     pytest.param(_stubbed_ollama, id="ollama"),
+    pytest.param(_stubbed_api, id="api"),
 ]
 
 
