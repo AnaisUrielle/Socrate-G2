@@ -15,11 +15,13 @@ from .errors import (
     ProviderUnavailable,
 )
 from .ollama import OllamaProvider
+from .api_provider import ApiProvider
 
 __all__ = [
     "BaseProvider",
     "ModelNotFound",
     "OllamaProvider",
+    "ApiProvider",
     "ProviderBadResponse",
     "ProviderError",
     "ProviderRateLimited",
@@ -27,3 +29,4 @@ __all__ = [
     "ProviderUnavailable",
     "RawCompletion",
 ]
+
