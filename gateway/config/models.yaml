@@ -6,33 +6,33 @@
 defaults:
   profile: slm
   max_tokens: 512
-  temperature: 0.7
+  temperature: 0.2
   timeout_s: 120.0
 
 models:
   # ------------------------------------------------------------------
-  # 1. SLM local existant (T5a - OllamaProvider)
+  # 1. SLM local mesuré en T5a / T6b (OllamaProvider)
   # ------------------------------------------------------------------
-  ollama-llama3-3b:
+  ollama-qwen2.5-coder-3b:
     provider: ollama
     profile: slm
-    model: llama3.2:3b
-    base_url: http://localhost:11434
+    model: qwen2.5-coder:3b-instruct-q4_K_M
+    quantization: q4_K_M
+    host_env: OLLAMA_HOST
     price_in: 0.0
     price_out: 0.0
-    timeout_s: 120.0
 
   # ------------------------------------------------------------------
-  # 2. Exemple pour le 2e SLM local (T5b - à ajuster après réunion)
+  # 2. 2e SLM local léger pour machines 8 Go RAM (T5b - OllamaProvider)
   # ------------------------------------------------------------------
   ollama-deepseek-coder:
     provider: ollama
     profile: slm
     model: deepseek-coder:1.3b
-    base_url: http://localhost:11434
+    quantization: q4_0
+    host_env: OLLAMA_HOST
     price_in: 0.0
     price_out: 0.0
-    timeout_s: 120.0
 
   # ------------------------------------------------------------------
   # 3. Exemple pour le futur provider API externe (T4 - ApiProvider)
@@ -45,5 +45,4 @@ models:
   #   api_key_env: LLM_API_KEY
   #   price_in: 0.0
   #   price_out: 0.0
-  #   timeout_s: 30.0 
-    
+  #   timeout_s: 30.0
