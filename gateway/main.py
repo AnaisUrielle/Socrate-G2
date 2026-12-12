@@ -16,6 +16,8 @@ Configuration (variables d'environnement) :
 
     DB_PATH   fichier SQLite des sessions et du journal d'appels
               (par défaut `socrate.db` ; `/data/socrate.db` dans Docker)
+    APP_DIR   dossier de l'interface web servie à la racine `/`
+              (par défaut le dossier `app/` à la racine du dépôt)
 
 Par défaut le service utilise le `FakeProvider` du contrat : il démarre donc
 sans GPU ni clé d'API. Les vrais providers et le moteur de l'équipe A se
@@ -26,9 +28,11 @@ from __future__ import annotations
 import inspect
 import os
 import uuid
+from pathlib import Path
 from typing import Callable, Optional
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 
 from contracts import CONTRACT_VERSION, ChatRequest, ChatResponse, FakeProvider
 from contracts.interfaces import Engine, Provider
@@ -41,6 +45,7 @@ from .providers.errors import ProviderError, ProviderRateLimited, ProviderTimeou
 from .store import SessionStore
 
 DEFAULT_DB_PATH = "socrate.db"
+DEFAULT_APP_DIR = Path(__file__).resolve().parent.parent / "app"
 
 _DESCRIPTION = """
 Service de l'équipe B. Reçoit le message d'un étudiant (avec son code et ses
@@ -200,6 +205,13 @@ def create_app(
         if store.get_session(session_id) is None:
             raise HTTPException(status_code=404, detail="unknown session_id")
         return store.session_cost(session_id)
+
+    # Interface web : servie à la racine, après toutes les routes de l'API,
+    # pour que la page et `/chat` partagent la même adresse (pas de CORS).
+    # Montée seulement si le dossier contient un `index.html`.
+    app_dir = Path(os.environ.get("APP_DIR", DEFAULT_APP_DIR))
+    if (app_dir / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=app_dir, html=True), name="web")
 
     return app
 
