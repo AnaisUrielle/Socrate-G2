@@ -5,15 +5,15 @@ Local SLMs · LLM APIs · Router · Web service · Deployment
 ## How we organize the work
 
 - **Module owner (accountable)**: writes most of the module's code, answers for its quality and can explain it at the defense. Since nobody can approve their own PR, every module has a second reviewer (see "Review ring").
-- **Task assignment per milestone**: for each milestone, every member is assigned code and test tasks. Workload is balanced on these tasks (1 point is about one working day, only work delivered in the repository counts). A few small tasks sit outside the owner's module to balance the load (T5b, T11).
+- **Task assignment per milestone**: for each milestone, every member is assigned code and test tasks.
 
 ## Module owners
 
 | Owner | GitHub | Module | Files / folders | Kanban tasks | Second reviewer |
 |---|---|---|---|---|---|
-| Larissa | @Laryconseiga | 1. Local SLM providers and quantization benchmark | gateway/providers/ollama.py, gateway/models.yaml, docs/benchmark-slm.md | B1 | Solange |
-| Lagrâce | @lagrace-dev | 2. API provider and SLM-first router | gateway/providers/api.py, gateway/router.py, gateway/router_config.yaml | B2, B3 | Vinoria |
-| Solange | @Solangeilinga | 3. HTTP service, contract tests, documentation | gateway/main.py, tests for /chat, README quick start, .env.example | B4 | Lagrâce |
+| Larissa | @Laryconseiga | 1. Local SLM providers and quantization benchmark | gateway/providers/ollama.py, gateway/config/models.yaml, gateway/bench/, docs/bench/ | B1 | Solange |
+| Lagrâce | @lagrace-dev | 2. API provider and SLM-first router | gateway/providers/api_provider.py, gateway/router.py, gateway/router_config.yaml | B2, B3 | Vinoria |
+| Solange | @Solangeilinga | 3. HTTP service, contract tests, documentation | gateway/main.py, gateway/store.py, gateway/cost.py, gateway/logging_provider.py, gateway/placeholder_engine.py, gateway/export_openapi.py, tests for /chat | B4 | Lagrâce |
 | Vinoria | @vinoria-sawadogo | 4. Student interface and continuous delivery | app/, deploy/, docker-compose.yml, .github/workflows/publish.yml | B5 | Larissa |
 
 Product owner of Team B: Solange. Integration lead for the cross-team SLM-first router (with Teams A and C): to be appointed jointly.
@@ -35,26 +35,25 @@ Every PR is approved by a teammate other than its author: Larissa's PRs by Solan
 
 ## Task assignment — v0.1 + v0.2 merged (target: 12 Dec.)
 
-| Task | Module | Pts | Implemented by |
-|---|---|---|---|
-| T1 /chat FastAPI endpoint with the FakeProvider | 3 | 2 | Solange |
-| T2 SQLite sessions, latency and cost log, session_cost | 3 | 2 | Solange |
-| T3 Contract tests and OpenAPI description for /chat | 3 | 1 | Solange |
-| T4 ApiProvider (errors, quotas, cost) | 2 | 3 | Lagrâce |
-| T5b Second local SLM, models.yaml, provider tests | 1 | 2 | Lagrâce |
-| T11 README quick start and .env.example (done last, once Docker and variables exist) | 3 | 1 | Lagrâce |
-| T5a OllamaProvider base and first local SLM | 1 | 3 | Larissa |
-| T6a Benchmark script (p50/p95 latency, memory, CSV output) | 1 | 2 | Larissa |
-| T6b Benchmark runs on both models (Q4/Q8) and written synthesis | 1 | 3 | Larissa |
-| T8 Dockerfile, compose and GHCR publish workflow | 4 | 3 | Vinoria |
-| T9 Interface skeleton | 4 | 2 | Vinoria |
-| T10 Interface connected to /chat, dialogue thread | 4 | 3 | Vinoria |
+| Task | Module | Implemented by |
+|---|---|---|
+| T1 /chat FastAPI endpoint with the FakeProvider | 3 | Solange |
+| T2 SQLite sessions, latency and cost log, session_cost | 3 | Solange |
+| T3 Contract tests and OpenAPI description for /chat | 3 | Solange |
+| T4 ApiProvider (errors, quotas, cost) | 2 | Lagrâce |
+| T5b Second local SLM, models.yaml, provider tests | 1 | Lagrâce |
+| T11 README quick start and .env.example (done last, once Docker and variables exist) | 3 | Lagrâce |
+| T5a OllamaProvider base and first local SLM | 1 | Larissa |
+| T6a Benchmark script (p50/p95 latency, memory, CSV output) | 1 | Larissa |
+| T6b Benchmark runs on both models (Q4/Q8) and written synthesis | 1 | Larissa |
+| T8 Dockerfile, compose and GHCR publish workflow | 4 | Vinoria |
+| T9 Interface skeleton | 4 | Vinoria |
+| T10 Interface connected to /chat, dialogue thread | 4 | Vinoria |
 
-Totals: Larissa = 8, Lagrâce = 6, Solange = 5, Vinoria = 8. The whole benchmark is done by a single member on a single machine, so that latency and memory figures are comparable across models and quantizations. The interface (skeleton and connection to /chat) is kept with one member, and the contract tests are written by the author of /chat. The lighter loads of Lagrâce and Solange are balanced in the next milestones (router, end-to-end test, delivery stabilization).
 
 ## Task assignment — next milestones
 
-- v0.3 (18 Dec.): router logic, router tests and configuration, end-to-end test, interface ready for the pilot, stable continuous delivery — to be assigned so that every member has tasks and cumulative totals converge.
+- v0.3 (18 Dec.): router logic, router tests and configuration, end-to-end test, interface ready for the pilot, stable continuous delivery — tasks to be assigned to every member.
 - v1.0 (8 Jan.): ECC configuration recommendation and final README, split into parts so that every member contributes.
 
 ## Shared duties (rotating)
@@ -86,7 +85,7 @@ Totals: Larissa = 8, Lagrâce = 6, Solange = 5, Vinoria = 8. The whole benchmark
 
 | Milestone | Deliverable | Status |
 |---|---|---|
-| v0.1 + v0.2 (target: 12 Dec.) | /chat with the FakeProvider, then real models; 2 SLMs and 1 API connected; quantization benchmark; latency and cost log; minimal interface; first image published | to do |
+| v0.1 + v0.2 (target: 12 Dec.) | /chat with the FakeProvider, then real models; 2 SLMs and 1 API connected; quantization benchmark; latency and cost log; minimal interface; first image published | Done on 12/12/2026: all tasks merged in `main`, image published on every merge |
 | v0.3 (18 Dec.) | Router delivered with A and C; interface ready for the pilot; stable continuous delivery | |
 | v1.0 (8 Jan.) | Reasoned configuration recommendation for ECC in the README | |
 
@@ -100,3 +99,4 @@ p50 and p95 latency per model and quantization · share of bugs fixed on the SLM
 | Date | Change | Reason | Validated by |
 |---|---|---|---|
 | 02/12/2026 | Initial split of responsibilities and tasks | Kick-off | |
+| 12/12/2026 | File paths aligned with the repository (api_provider.py, gateway/config/models.yaml, gateway/bench/, docs/bench/); module 3 file list completed; v0.1 + v0.2 status set to done | All v0.1 + v0.2 tasks (T1 to T11) merged in `main` | |
