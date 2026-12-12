@@ -22,7 +22,9 @@
 | `buggy_code` | Student code containing the bug |
 | `error_category` | `syntax`, `runtime` or `logic` |
 | `error_type` | Precise type (see the taxonomy below) |
-| `buggy_lines` | Line number(s) of the bug (first line = 1) |
+| `buggy_lines` | Line(s) to **fix** (first line = 1). The first one is the primary line |
+| `exception_type` | Exception raised by `buggy_code` (`syntax` / `runtime` only), e.g. `IndexError` |
+| `exception_line` | Line where Python raises it (`syntax` / `runtime` only) |
 | `error_description` | Explanation of the bug |
 | `fixed_code` | Reference fix |
 | `fix_explanation` | What was changed |
@@ -52,9 +54,37 @@ exercises = [case.to_contract() for case in load(DEFAULT_PATH)]
 | `error_type` | `error_category` (`syntax`, `runtime`, `logic`) |
 | `line` | first line of `buggy_lines` |
 
-`line` is the line to **fix**, which can differ from the line where Python
-raises the exception (C1-007, C1-026, C1-028). Infinite loops (C1-009) are
-annotated `logic`, although `run_tests` may report a timeout.
+## Line convention
+
+> **Status: proposed by team C, to be confirmed by team A** (owner of
+> `classify_error`) before merging. Confirmed on: *(date, person)*.
+
+The dataset stores **two different lines**, because they are not always the same:
+
+| Field | Meaning | Who uses it |
+|---|---|---|
+| `buggy_lines[0]` → `Exercise.line` | the **line to fix**: where the student must change the code | `classify_error` accuracy, the tutor, the judge |
+| `exception_line` | the line where Python **raises** the error (`syntax` / `runtime` only) | debugging; comparison with a traceback |
+
+Rules:
+
+1. `buggy_lines` lists the lines the reference fix changes. If there are
+   several, the first one is the **primary** line, exported as `Exercise.line`.
+2. If the fix only **inserts** a line (e.g. a missing `n -= 1`), the line to
+   fix is the line right before or right after the insertion.
+3. For `syntax` errors, the line to fix is usually the line Python reports.
+4. For `runtime` errors, the two lines can differ. Example, C1-028: the
+   `range` on line 2 is too long (line to fix), Python raises the `IndexError`
+   on line 3.
+5. `logic` errors have no `exception_line`. Infinite loops (C1-009) are
+   annotated `logic`, although `run_tests` may report a timeout.
+
+Cases where the two lines differ: C1-007, C1-026, C1-027, C1-028, C1-029.
+
+**Consequence for team A:** `classify_error` must return the **line to fix**,
+so that it can be compared with `Exercise.line`. If team A prefers the line
+where Python raises the error, the evaluation must compare it with
+`exception_line` instead; both are in the dataset.
 
 ## Error taxonomy
 
@@ -102,15 +132,26 @@ pytest tests/data                 # same checks + contract view, CI version
 
 The validator checks that:
 
-1. every line matches the schema;
+1. every case matches the schema: the `error_type` belongs to its category,
+   and for `syntax` / `runtime` the `exception_type` matches the `error_type`
+   (e.g. `index_error` → `IndexError`);
 2. the fix passes all tests;
 3. the buggy code fails at least one test;
-4. the observed failure matches the annotated category (infinite loops are stopped after 3 s).
+4. the observed failure matches the annotated category (infinite loops are stopped after 3 s);
+5. the observed failure matches the annotated **type**:
+   - `syntax` / `runtime`: Python raises exactly `exception_type`, on exactly `exception_line`;
+   - `infinite_loop`: the code times out;
+   - other `logic` types: at least one test returns a wrong value (a crash alone is not enough);
+6. every line in `buggy_lines` is really changed by the fix (or is right next to a line the fix inserts).
+
+`tests/data` also contains tests with deliberately wrong annotations, to check
+that the validator rejects them.
 
 ## Adding an exercise
 
 1. Add an object to `cases.json` with the next id (`C1-031`, …).
-2. Include at least one test that makes the buggy code fail.
+2. Include at least one test that makes the buggy code fail. For `syntax` /
+   `runtime` errors, fill in `exception_type` and `exception_line`.
 3. Run `python -m data.validate`: every line must be `OK`.
 
 Next step (v0.3): import part of the [Socratic Debugging Benchmark](https://github.com/taisazero/socratic-debugging-benchmark) in this same format, with `source = "socratic-debugging-benchmark"`.

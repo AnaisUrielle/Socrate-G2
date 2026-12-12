@@ -3,11 +3,17 @@
 `data/cases.json` is a JSON list of objects that must match the `BuggyExercise`
 model below. `to_contract()` converts a case to the shared `contracts.Exercise`
 used by teams A, B and C (simulators, judge, eval.run, classify_error).
+
+Line convention (see data/README.md, "Line convention"):
+- `buggy_lines`: lines to FIX. The first one is the primary line, exported as
+  `Exercise.line`.
+- `exception_line`: line where Python RAISES the error (syntax and runtime
+  only). It can differ from the line to fix (e.g. C1-028).
 """
 from __future__ import annotations
 
 from enum import Enum
-from typing import List, Literal
+from typing import List, Literal, Optional
 
 from contracts.models import ErrorType as ContractErrorType
 from contracts.models import Exercise
@@ -45,6 +51,27 @@ class ErrorType(str, Enum):
     IGNORED_RETURN_VALUE = "ignored_return_value"    # method result not stored
 
 
+# Error types allowed in each category.
+TYPES_BY_CATEGORY = {
+    ErrorCategory.SYNTAX: {ErrorType.SYNTAX_ERROR, ErrorType.INDENTATION_ERROR},
+    ErrorCategory.RUNTIME: {
+        ErrorType.NAME_ERROR, ErrorType.TYPE_ERROR,
+        ErrorType.INDEX_ERROR, ErrorType.RECURSION_ERROR,
+    },
+}
+TYPES_BY_CATEGORY[ErrorCategory.LOGIC] = set(ErrorType) - set().union(*TYPES_BY_CATEGORY.values())
+
+# Exact Python exception expected for each syntax / runtime error type.
+EXPECTED_EXCEPTION = {
+    ErrorType.SYNTAX_ERROR: "SyntaxError",
+    ErrorType.INDENTATION_ERROR: "IndentationError",
+    ErrorType.NAME_ERROR: "NameError",
+    ErrorType.TYPE_ERROR: "TypeError",
+    ErrorType.INDEX_ERROR: "IndexError",
+    ErrorType.RECURSION_ERROR: "RecursionError",
+}
+
+
 class TestCase(BaseModel):
     """A unit test: a Python expression to evaluate and the expected result.
 
@@ -69,7 +96,16 @@ class BuggyExercise(BaseModel):
     buggy_code: str = Field(..., description="Student code containing the bug")
     error_category: ErrorCategory
     error_type: ErrorType
-    buggy_lines: List[int] = Field(..., min_length=1, description="Lines involved (1 = first line)")
+    buggy_lines: List[int] = Field(
+        ..., min_length=1,
+        description="Lines to FIX (1 = first line). The first one is the primary line (Exercise.line).",
+    )
+    exception_type: Optional[str] = Field(
+        None, description="Python exception raised by buggy_code (syntax/runtime only), e.g. 'IndexError'",
+    )
+    exception_line: Optional[int] = Field(
+        None, ge=1, description="Line where Python raises it (syntax/runtime only); may differ from buggy_lines",
+    )
     error_description: str = Field(..., description="Explanation of the bug for annotators / the judge")
 
     fixed_code: str = Field(..., description="Reference fix")
@@ -97,6 +133,19 @@ class BuggyExercise(BaseModel):
             raise ValueError("buggy_code and fixed_code are identical")
         if f"def {self.entry_point}" not in self.fixed_code:
             raise ValueError(f"entry_point '{self.entry_point}' not found in fixed_code")
+        if self.error_type not in TYPES_BY_CATEGORY[self.error_category]:
+            raise ValueError(
+                f"error_type '{self.error_type.value}' does not belong to category '{self.error_category.value}'"
+            )
+        if self.error_category is ErrorCategory.LOGIC:
+            if self.exception_type is not None or self.exception_line is not None:
+                raise ValueError("exception_type / exception_line must be empty for a logic error")
+        else:
+            expected = EXPECTED_EXCEPTION[self.error_type]
+            if self.exception_type != expected:
+                raise ValueError(f"error_type '{self.error_type.value}' requires exception_type '{expected}'")
+            if self.exception_line is None or not 1 <= self.exception_line <= n:
+                raise ValueError("exception_line is required and must be a line of buggy_code")
         return self
 
     def contract_tests(self) -> str:
@@ -108,8 +157,8 @@ class BuggyExercise(BaseModel):
     def to_contract(self) -> Exercise:
         """Shared contract view of this case (contracts.models.Exercise).
 
-        `line` is the first annotated line: the line to fix, which can differ
-        from the line where Python raises the exception (e.g. C1-028).
+        `line` is the primary line to FIX (buggy_lines[0]), not the line where
+        Python raises the exception (exception_line), e.g. C1-028.
         """
         return Exercise(
             id=self.id,
