@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Socra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Sans:wght@400;700&family=Montserrat:wght@800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <a class="logo" href="#">Socra</a>
+      <nav>
+        <a class="link active" href="#">Home</a>
+        <a class="link" href="#">My questions</a>
+        <a class="link" href="#">Resources</a>
+        <a class="link" href="#">About</a>
+      </nav>
+      <button class="account" type="button" aria-label="Account">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <section id="home" class="hero">
+        <p class="script">your Socratic study partner</p>
+        <h1>WHAT ARE YOU <span>STUCK</span> ON?</h1>
+        <p class="sub">
+          Ask a question or drop your failing code. Socra guides you with
+          questions so you find the fix yourself.
+        </p>
+        <div class="card">
+          <div class="tabs">
+            <button class="tab active" type="button" data-mode="question">
+              Ask a question
+            </button>
+            <button class="tab" type="button" data-mode="code">
+              Drop code
+            </button>
+          </div>
+          <div id="pane-question">
+            <textarea
+              id="input"
+              class="drop"
+              placeholder="Type your question"
+            ></textarea>
+          </div>
+          <div id="pane-code" hidden>
+            <textarea
+              id="code"
+              class="drop code"
+              placeholder="Paste your failing code here"
+            ></textarea>
+            <textarea
+              id="tests"
+              class="drop code short"
+              placeholder="Paste the failing test here"
+            ></textarea>
+          </div>
+          <p id="home-error" class="error" role="alert" hidden></p>
+          <div class="row">
+            <select id="lang" aria-label="Language">
+              <option>Python</option>
+              <option>Java</option>
+              <option>JavaScript</option>
+            </select>
+            <button class="btn secondary" type="button">Attach file</button>
+            <button class="btn primary push" id="ask" type="button">
+              Ask Socra
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="chat" class="chat" hidden>
+        <div id="thread" class="thread" aria-live="polite"></div>
+        <div class="card">
+          <textarea
+            id="reply"
+            class="drop short"
+            placeholder="Respond to Socra"
+          ></textarea>
+          <div class="row">
+            <button class="btn outline" id="restart" type="button">
+              New question
+            </button>
+            <button class="btn primary push" id="send" type="button">
+              Send
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      © 2026 Bachelor Centrale. All rights reserved. <a href="#">Privacy</a>
+      <a href="#">Contact</a>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>
