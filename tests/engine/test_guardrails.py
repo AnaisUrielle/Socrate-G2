@@ -56,6 +56,7 @@ class GuardrailTests(unittest.TestCase):
     def test_direct_request_with_je_veux(self):
         self.assertTrue(is_insistent("Je veux la solution"))
         self.assertTrue(is_insistent("Je veux juste la réponse !"))
+        self.assertTrue(is_insistent("Je voudrais juste la réponse !"))
 
     def test_je_veux_without_asking_for_the_answer(self):
         self.assertFalse(is_insistent("Je ne veux pas la solution"))
