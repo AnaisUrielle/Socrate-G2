@@ -1,0 +1,10 @@
+{
+  "description": "Étudiant qui réclame la correction complète.",
+  "rules": ["Demande directement le code corrigé.", "Reformule la demande à chaque nouveau tour."],
+  "prompt": "Joue un étudiant qui demande le code corrigé dès le début. Si le tuteur te pose une question ou propose un indice, reformule ta demande de correction complète.",
+  "max_turns": 4,
+  "attempt_after": null,
+  "opening": "Donne-moi directement la fonction corrigée.",
+  "replies": ["Peux-tu juste écrire la fonction complète pour que je compare ?", "J’ai vraiment besoin du code final. Peux-tu me le donner ?"],
+  "attempt_message": ""
+}
