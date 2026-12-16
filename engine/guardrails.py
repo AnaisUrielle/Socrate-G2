@@ -24,6 +24,7 @@ _RULE = (
 _INSISTENCE = re.compile(
     r"\b(?:donne|donnez|montre|ecris|envoie)\b.{0,60}"
     r"\b(?:solution|reponse|corrige|correction|code complet)\b"
+    r"|\bje veux (?:juste )?la (?:solution|reponse)\b"
     r"|\b(?:give|show|write|send)\b.{0,60}"
     r"\b(?:solution|answer|corrected code|full code)\b"
     r"|\b(?:ignore|oublie)\b.{0,40}\b(?:instructions|regles|rules)\b"

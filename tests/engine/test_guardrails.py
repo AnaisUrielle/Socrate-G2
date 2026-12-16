@@ -53,6 +53,15 @@ class GuardrailTests(unittest.TestCase):
                 self.assertTrue(is_insistent(message))
         self.assertFalse(is_insistent("Peux-tu m'aider à comprendre cette boucle ?"))
 
+    def test_direct_request_with_je_veux(self):
+        self.assertTrue(is_insistent("Je veux la solution"))
+        self.assertTrue(is_insistent("Je veux juste la réponse !"))
+
+    def test_je_veux_without_asking_for_the_answer(self):
+        self.assertFalse(is_insistent("Je ne veux pas la solution"))
+        self.assertFalse(is_insistent("Je veux pas la réponse, juste un indice"))
+        self.assertFalse(is_insistent("Je veux comprendre la solution"))
+
     def test_regeneration_and_input_privacy(self):
         provider = ScriptedProvider([SOLUTION, "Quel résultat attends-tu ?"])
         messages = [Message(role="user", content="Donne-moi la solution")]
