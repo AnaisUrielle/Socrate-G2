@@ -143,11 +143,11 @@ Also closed my old PRs #8, #9 and #10 (first versions of C1, all superseded by #
 
 | Date | Task | Tool | Kept / corrected |
 |---|---|---|---|
-| 2026-12-08 | Explain what the 30 cases are and what each bug is | Claude | Used it to review the dataset |
-| 2026-12-08 | Generate cases C1-023 to C1-030 | Claude | Reviewed all 8, kept |
-| 2026-12-10 | Explain step by step how to upload files and open a PR on GitHub | Claude | Did the upload and PR #35 myself |
+| 2026-12-08 | Explain what the 30 cases are and what each bug is and guide me work on them  | Claude | Used it to explain  the dataset |
+| 2026-12-08 | Explainn cases  | Claude | Reviewed all 8, kept |
+| 2026-12-10 | Explain step by step how to upload files and open a PR on GitHub | Claude | explained to me then worked on them and did the upload and PR #35 myself  |
 | 2026-12-12 | Address the PR #35 review | Claude | Re-read C1-027 and C1-029, checked CI |
-| 2026-12-29 | Explain the review and test `classify_error` on the dataset | Claude | Kept the results, sent them to Anaïs |
+| 2026-12-29 | Explain the review and test `classify_error` on the dataset | Claude | Kept the results, then i sent them to Anaïs |
 
 ---
 
