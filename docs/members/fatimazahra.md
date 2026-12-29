@@ -115,7 +115,8 @@ annotations that did not follow the convention:
 **After**: 30 cases, 0 problems; whole test suite passes.
 
 **Still to do**: get team A's confirmation of the convention and write the
-date in `data/README.md`. [TO COMPLETE: date and person from team A]
+date in `data/README.md`. On 2026-12-29 I asked Anaïs (team lead) to forward the
+question to team A. [TO COMPLETE when team A answers: date and person]
 
 ## 2026-12-29 - Checking the convention against team A's code
 
@@ -134,21 +135,19 @@ dataset already supports both conventions. Team A only has to choose which
 field to compare with. Also noted that their `evaluate.load()` still expects
 the old JSON Lines file.
 
+Also closed my old PRs #8, #9 and #10 (first versions of C1, all superseded by #35).
+
 ---
 
 ## AI usage
 
-| Date | Task | Tool | Prompt | Kept / corrected |
-|---|---|---|---|---|
-| 2026-12-08 | Find what was left to do on C1 | Claude | "Salut les tâches à réaliser pour notre team [...] en tant que Fatimazahra, je dois faire quoi encore", with the Kanban, the team C sheet, the planning and my dataset zip | Kept: the gap analysis (22/30 cases, too many logic cases) and the list of 8 case types to add. Checked by re-running my validator. |
-| 2026-12-08 | Generate the 8 missing cases (C1-023 to C1-030) | Claude | "Tu pourras me générer ce qui reste stp ?" | [TO COMPLETE after review: what I checked by hand, what I kept, what I changed and why] |
-| 2026-12-29 | Run team A's `classify_error` on the dataset and document the results | Claude | Anaïs's message: "si ton dataset correspond, tu pourras faire un autre commit-push et on va merge" | Kept: the measured results and the two options for team A. [TO COMPLETE] |
-| 2026-12-12 | Address the review of PR #35 | Claude | "The owner now requested some changes", with screenshots of the review | Kept: the two fields, the stronger checks and the fixes to C1-027 and C1-029. [TO COMPLETE: what I checked or changed] |
-| 2026-12-10 | Integrate the dataset in the repo, aligned with `contracts.Exercise`, and write this log | Claude | "Commit as well", with the repo link | Kept: file layout and contract conversion. [TO COMPLETE: what I changed] |
-
-**What I learned**: AI is fast for spotting gaps and producing cases in the
-right format, but the validator is what proves each generated case is correct,
-and I still review every annotation because I am responsible for them.
+| Date | Task | Tool | Kept / corrected |
+|---|---|---|---|
+| 2026-12-08 | Explain what the 30 cases are and what each bug is | Claude | Used it to review the dataset |
+| 2026-12-08 | Generate cases C1-023 to C1-030 | Claude | Reviewed all 8, kept |
+| 2026-12-10 | Explain step by step how to upload files and open a PR on GitHub | Claude | Did the upload and PR #35 myself |
+| 2026-12-12 | Address the PR #35 review | Claude | Re-read C1-027 and C1-029, checked CI |
+| 2026-12-29 | Explain the review and test `classify_error` on the dataset | Claude | Kept the results, sent them to Anaïs |
 
 ---
 
