@@ -117,6 +117,23 @@ annotations that did not follow the convention:
 **Still to do**: get team A's confirmation of the convention and write the
 date in `data/README.md`. [TO COMPLETE: date and person from team A]
 
+## 2026-12-29 - Checking the convention against team A's code
+
+**Before**: Anaïs asked me to check that the dataset matches her two remarks,
+then push a new commit so the PR can be merged.
+
+**Done**: ran team A's `classify_error` (branch `feat/a2-classify-error`) on
+the 30 cases. Category: 30/30. Line: 23/30 compared with the line to fix.
+The 5 runtime misses (C1-007, 026, 027, 028, 029) are all cases where
+`classify_error` returns the line where Python raises the error, which is my
+`exception_line`. Added these results to `data/README.md`, with the two
+options for team A.
+
+**Impact**: this confirms the review's concern with real numbers, and shows the
+dataset already supports both conventions. Team A only has to choose which
+field to compare with. Also noted that their `evaluate.load()` still expects
+the old JSON Lines file.
+
 ---
 
 ## AI usage
@@ -125,6 +142,7 @@ date in `data/README.md`. [TO COMPLETE: date and person from team A]
 |---|---|---|---|---|
 | 2026-12-08 | Find what was left to do on C1 | Claude | "Salut les tâches à réaliser pour notre team [...] en tant que Fatimazahra, je dois faire quoi encore", with the Kanban, the team C sheet, the planning and my dataset zip | Kept: the gap analysis (22/30 cases, too many logic cases) and the list of 8 case types to add. Checked by re-running my validator. |
 | 2026-12-08 | Generate the 8 missing cases (C1-023 to C1-030) | Claude | "Tu pourras me générer ce qui reste stp ?" | [TO COMPLETE after review: what I checked by hand, what I kept, what I changed and why] |
+| 2026-12-29 | Run team A's `classify_error` on the dataset and document the results | Claude | Anaïs's message: "si ton dataset correspond, tu pourras faire un autre commit-push et on va merge" | Kept: the measured results and the two options for team A. [TO COMPLETE] |
 | 2026-12-12 | Address the review of PR #35 | Claude | "The owner now requested some changes", with screenshots of the review | Kept: the two fields, the stronger checks and the fixes to C1-027 and C1-029. [TO COMPLETE: what I checked or changed] |
 | 2026-12-10 | Integrate the dataset in the repo, aligned with `contracts.Exercise`, and write this log | Claude | "Commit as well", with the repo link | Kept: file layout and contract conversion. [TO COMPLETE: what I changed] |
 
