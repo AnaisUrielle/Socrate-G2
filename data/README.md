@@ -86,6 +86,42 @@ so that it can be compared with `Exercise.line`. If team A prefers the line
 where Python raises the error, the evaluation must compare it with
 `exception_line` instead; both are in the dataset.
 
+### Measured with team A's `classify_error` (2026-12-29)
+
+`classify_error` from branch `feat/a2-classify-error` (commit `004c455`), run
+on the 30 cases with `engine.classify.evaluate`:
+
+| Measure | Result |
+|---|---|
+| Category found | 30 / 30 (100 %) |
+| Line found, compared with `buggy_lines` (line to fix) | 23 / 30 (77 %) |
+
+The 7 misses:
+
+| Case | Line to fix | Line returned | `exception_line` |
+|---|---|---|---|
+| C1-007 | 3 | 5 | 5 |
+| C1-026 | 2 | 3 | 3 |
+| C1-027 | 5, 2 | 6 | 6 |
+| C1-028 | 2 | 3 | 3 |
+| C1-029 | 2 | 4 | 4 |
+| C1-009 (infinite loop) | 4 | 3 | - |
+| C1-030 (aliasing) | 2 | 1 | - |
+
+For **runtime** errors, `classify_error` currently returns the line where
+Python raises the error (the traceback line), so the 5 runtime misses all
+equal `exception_line`. This is exactly the difference the convention above
+addresses. Team A can either:
+
+- keep returning the traceback line and compare it with `exception_line` for
+  `syntax` / `runtime` cases (5 more cases found, 28 / 30); or
+- go back from the traceback line to the line to fix, and keep comparing with
+  `buggy_lines`.
+
+Note: `engine.classify.evaluate.load()` reads a JSON Lines file
+(`data/exercises.jsonl`). The dataset is now `data/cases.json`, a JSON list:
+use `json.load()` or `data.validate.load()` instead.
+
 ## Error taxonomy
 
 | Category | Types |
