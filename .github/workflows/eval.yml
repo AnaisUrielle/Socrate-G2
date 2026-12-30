@@ -1,0 +1,41 @@
+name: Evaluation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  eval-smoke:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Evaluation tests
+        run: python -m pytest tests/eval -q
+
+      - name: Smoke evaluation (FakeProvider, fixed seed)
+        run: python -m eval.run --provider fake --seed 42 --out eval/reports --check
+
+      - name: Report matches the commit and respects thresholds
+        run: python -m eval.reporting.check "eval/reports/$(git rev-parse HEAD).json"
+
+      - name: Publish the report in the job summary
+        if: always()
+        run: cat "eval/reports/$(git rev-parse HEAD).md" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: eval/reports/
