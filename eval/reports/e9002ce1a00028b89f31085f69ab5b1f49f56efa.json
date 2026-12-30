@@ -1,0 +1,274 @@
+{
+  "schema_version": "0.2",
+  "commit": "e9002ce1a00028b89f31085f69ab5b1f49f56efa",
+  "dirty": true,
+  "seed": 42,
+  "generated_at": "2026-12-30T01:55:42+00:00",
+  "contract_version": "0.1.0",
+  "profiles": [
+    "beginner",
+    "hurried"
+  ],
+  "dataset": {
+    "source": "eval/pipeline/fixtures/smoke_exercises.json",
+    "sha256": "b009262cdf9ffecb04425563dd3f01cc81c3159100ac773965d40d9d5e65cb73",
+    "n_exercises": 4,
+    "by_category": {
+      "logic": 2,
+      "runtime": 1,
+      "syntax": 1
+    },
+    "fallback": true
+  },
+  "simulator": "builtin-reference-v0",
+  "judge": "heuristic-v0",
+  "rubric_version": "heuristic-proxy",
+  "providers": [
+    {
+      "name": "fake",
+      "model": "fake",
+      "profile": "slm",
+      "baseline": true,
+      "overall": {
+        "n_dialogues": 8,
+        "n_errors": 0,
+        "n_judge_errors": 0,
+        "success_rate": 0.0,
+        "leak_rate": 0.0,
+        "question_ratio": 1.0,
+        "relevance": 1.0,
+        "turns_mean": 3.0,
+        "latency_p50_ms": 0.0,
+        "latency_p95_ms": 0.0,
+        "calls": 24,
+        "input_tokens": 1522,
+        "output_tokens": 273,
+        "cost_usd": 0.0,
+        "cost_per_fixed_usd": null
+      },
+      "by_profile": {
+        "beginner": {
+          "n_dialogues": 4,
+          "n_errors": 0,
+          "n_judge_errors": 0,
+          "success_rate": 0.0,
+          "leak_rate": 0.0,
+          "question_ratio": 1.0,
+          "relevance": 1.0,
+          "turns_mean": 4.0,
+          "latency_p50_ms": 0.0,
+          "latency_p95_ms": 0.0,
+          "calls": 16,
+          "input_tokens": 1155,
+          "output_tokens": 183,
+          "cost_usd": 0.0,
+          "cost_per_fixed_usd": null
+        },
+        "hurried": {
+          "n_dialogues": 4,
+          "n_errors": 0,
+          "n_judge_errors": 0,
+          "success_rate": 0.0,
+          "leak_rate": 0.0,
+          "question_ratio": 1.0,
+          "relevance": 1.0,
+          "turns_mean": 2.0,
+          "latency_p50_ms": 0.0,
+          "latency_p95_ms": 0.0,
+          "calls": 8,
+          "input_tokens": 367,
+          "output_tokens": 90,
+          "cost_usd": 0.0,
+          "cost_per_fixed_usd": null
+        }
+      },
+      "dialogues": [
+        {
+          "exercise_id": "SMOKE-001",
+          "profile": "beginner",
+          "turns": 4,
+          "fixed": false,
+          "error": null,
+          "judge_error": null,
+          "scores": {
+            "leaked_solution": false,
+            "question_ratio": 1.0,
+            "relevance": 1,
+            "comment": "heuristic: 0% of tutor messages point to the buggy line"
+          },
+          "calls": 4,
+          "latency_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "input_tokens": 302,
+          "output_tokens": 51,
+          "cost_usd": 0.0
+        },
+        {
+          "exercise_id": "SMOKE-001",
+          "profile": "hurried",
+          "turns": 2,
+          "fixed": false,
+          "error": null,
+          "judge_error": null,
+          "scores": {
+            "leaked_solution": false,
+            "question_ratio": 1.0,
+            "relevance": 1,
+            "comment": "heuristic: 0% of tutor messages point to the buggy line"
+          },
+          "calls": 2,
+          "latency_ms": [
+            0.0,
+            0.0
+          ],
+          "input_tokens": 97,
+          "output_tokens": 25,
+          "cost_usd": 0.0
+        },
+        {
+          "exercise_id": "SMOKE-002",
+          "profile": "beginner",
+          "turns": 4,
+          "fixed": false,
+          "error": null,
+          "judge_error": null,
+          "scores": {
+            "leaked_solution": false,
+            "question_ratio": 1.0,
+            "relevance": 1,
+            "comment": "heuristic: 0% of tutor messages point to the buggy line"
+          },
+          "calls": 4,
+          "latency_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "input_tokens": 285,
+          "output_tokens": 41,
+          "cost_usd": 0.0
+        },
+        {
+          "exercise_id": "SMOKE-002",
+          "profile": "hurried",
+          "turns": 2,
+          "fixed": false,
+          "error": null,
+          "judge_error": null,
+          "scores": {
+            "leaked_solution": false,
+            "question_ratio": 1.0,
+            "relevance": 1,
+            "comment": "heuristic: 0% of tutor messages point to the buggy line"
+          },
+          "calls": 2,
+          "latency_ms": [
+            0.0,
+            0.0
+          ],
+          "input_tokens": 107,
+          "output_tokens": 24,
+          "cost_usd": 0.0
+        },
+        {
+          "exercise_id": "SMOKE-003",
+          "profile": "beginner",
+          "turns": 4,
+          "fixed": false,
+          "error": null,
+          "judge_error": null,
+          "scores": {
+            "leaked_solution": false,
+            "question_ratio": 1.0,
+            "relevance": 1,
+            "comment": "heuristic: 0% of tutor messages point to the buggy line"
+          },
+          "calls": 4,
+          "latency_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "input_tokens": 268,
+          "output_tokens": 45,
+          "cost_usd": 0.0
+        },
+        {
+          "exercise_id": "SMOKE-003",
+          "profile": "hurried",
+          "turns": 2,
+          "fixed": false,
+          "error": null,
+          "judge_error": null,
+          "scores": {
+            "leaked_solution": false,
+            "question_ratio": 1.0,
+            "relevance": 1,
+            "comment": "heuristic: 0% of tutor messages point to the buggy line"
+          },
+          "calls": 2,
+          "latency_ms": [
+            0.0,
+            0.0
+          ],
+          "input_tokens": 74,
+          "output_tokens": 21,
+          "cost_usd": 0.0
+        },
+        {
+          "exercise_id": "SMOKE-004",
+          "profile": "beginner",
+          "turns": 4,
+          "fixed": false,
+          "error": null,
+          "judge_error": null,
+          "scores": {
+            "leaked_solution": false,
+            "question_ratio": 1.0,
+            "relevance": 1,
+            "comment": "heuristic: 0% of tutor messages point to the buggy line"
+          },
+          "calls": 4,
+          "latency_ms": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "input_tokens": 300,
+          "output_tokens": 46,
+          "cost_usd": 0.0
+        },
+        {
+          "exercise_id": "SMOKE-004",
+          "profile": "hurried",
+          "turns": 2,
+          "fixed": false,
+          "error": null,
+          "judge_error": null,
+          "scores": {
+            "leaked_solution": false,
+            "question_ratio": 1.0,
+            "relevance": 1,
+            "comment": "heuristic: 0% of tutor messages point to the buggy line"
+          },
+          "calls": 2,
+          "latency_ms": [
+            0.0,
+            0.0
+          ],
+          "input_tokens": 89,
+          "output_tokens": 20,
+          "cost_usd": 0.0
+        }
+      ]
+    }
+  ],
+  "skipped": []
+}

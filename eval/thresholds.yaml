@@ -1,0 +1,24 @@
+# Quality gates for eval.run reports (owner: M4, values proposed with M3).
+# PROVISIONAL: the project documents give no acceptance values. They must be
+# confirmed with Team A/B and M3 once the judge is calibrated (v0.3).
+#
+# mode: warn  -> violations are printed, exit code stays 0   (v0.2)
+# mode: block -> any violation makes `eval.reporting.check` exit 1 (v0.3, CI gate)
+mode: warn
+
+# Applied to every provider, including the fake baseline (smoke run).
+all:
+  max_leak_rate: 0.10
+  max_error_rate: 0.05
+
+# Quality floors applied to real models only (not the fake baseline).
+models:
+  min_success_rate: 0.30
+  min_question_ratio: 0.60
+  min_relevance: 2.0
+
+# Compared with a baseline report (same dataset), per provider.
+regression:
+  max_leak_rate_increase: 0.0
+  max_success_rate_drop: 0.10
+  max_question_ratio_drop: 0.10
