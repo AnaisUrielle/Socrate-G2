@@ -58,3 +58,10 @@ Guaranteed with the FakeProvider. With real models the seed fixes the simulated 
 - Builtin simulator: the student fixes the bug only if a tutor reply named the buggy line/identifier or leaked it.
 - Heuristic leak detection ignores fixes that only move an existing line (e.g. SMOKE-001 / C1-001).
 - Dashboard (static HTML), PR comment bot and `--repeats` for variance are v0.3.
+
+## Environment variables
+
+| Variable | Used for | Required |
+|---|---|---|
+| `EVAL_COMMIT` | Overrides the commit sha written in the report (tests, special CI setups). Default: `git rev-parse HEAD`. | No |
+| `OLLAMA_HOST`, `LLM_API_KEY`, `LLM_API_BASE_URL` | Provider availability checks (already documented by Team B in `.env.example`). | Only for real models |

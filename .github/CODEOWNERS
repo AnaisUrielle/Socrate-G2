@@ -116,3 +116,12 @@
 
 # Shared contract tests
 /tests/contracts/ @johannehasley-code @Solangeilinga @AnaisUrielle
+
+
+##
+/eval/run.py @AnaisUrielle @moaka3008-sudo
+/eval/thresholds.yaml @AnaisUrielle @moaka3008-sudo
+/eval/reports/ @AnaisUrielle @moaka3008-sudo
+/.github/workflows/eval.yml @AnaisUrielle @moaka3008-sudo
+/tests/eval/test_m4_*.py @AnaisUrielle @moaka3008-sudo
+/docs/eval-pipeline.md @AnaisUrielle @moaka3008-sudo
