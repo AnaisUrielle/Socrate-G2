@@ -55,9 +55,12 @@ class _Rename(ast.NodeTransformer):
         node.arg = self._name(node.arg)
         return self.generic_visit(node)
 
-    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.FunctionDef:
+    def visit_FunctionDef(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> ast.AST:
         node.name = self._name(node.name)
         return self.generic_visit(node)
+
+
+    visit_AsyncFunctionDef = visit_FunctionDef
 
 
 def _parse(code: str) -> ast.Module:
