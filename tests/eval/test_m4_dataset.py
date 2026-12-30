@@ -18,16 +18,16 @@ def test_fixture_loads_and_is_sorted():
 
 def test_limit_and_duplicate_ids(tmp_path):
     assert len(load_dataset(FIXTURE, limit=2).exercises) == 2
-    items = json.loads(FIXTURE.read_text())
+    items = json.loads(FIXTURE.read_text(encoding="utf-8"))
     bad = tmp_path / "d.json"
-    bad.write_text(json.dumps([items[0], items[0]]))
+    bad.write_text(json.dumps([items[0], items[0]]), encoding="utf-8")
     with pytest.raises(DatasetError, match="duplicate"):
         load_dataset(bad)
 
 
 def test_invalid_dataset_is_refused(tmp_path):
     bad = tmp_path / "d.json"
-    bad.write_text('[{"id": "x"}]')
+    bad.write_text('[{"id": "x"}]', encoding="utf-8")
     with pytest.raises(DatasetError):
         load_dataset(bad)
     with pytest.raises(DatasetError):
@@ -68,3 +68,10 @@ def test_percentile():
     assert percentile([], 50) is None
     assert percentile([10, 20, 30, 40], 50) == 25
     assert percentile([1], 95) == 1
+
+
+def test_report_source_label_is_portable(tmp_path):
+    assert load_dataset(FIXTURE).source == "eval/pipeline/fixtures/smoke_exercises.json"
+    copy = tmp_path / "mine.json"
+    copy.write_text(FIXTURE.read_text(encoding="utf-8"), encoding="utf-8")
+    assert load_dataset(copy).source == "mine.json"  # no absolute path, no user name

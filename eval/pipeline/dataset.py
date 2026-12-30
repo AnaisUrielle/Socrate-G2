@@ -69,6 +69,16 @@ def _parse(raw: bytes, label: str) -> list[Exercise]:
     return sorted(out, key=lambda e: e.id)
 
 
+def _display_path(path: Path) -> str:
+    """Portable label stored in the report: repo-relative with '/', else the bare file name
+    (an absolute path would differ between machines and change the report fingerprint)."""
+    resolved = Path(path).resolve()
+    try:
+        return resolved.relative_to(ROOT).as_posix()
+    except ValueError:
+        return resolved.name
+
+
 def load_dataset(path: Path | None = None, limit: int | None = None) -> LoadedDataset:
     fallback = False
     if path is None:
@@ -85,7 +95,7 @@ def load_dataset(path: Path | None = None, limit: int | None = None) -> LoadedDa
             raw = Path(path).read_bytes()
         except OSError as exc:
             raise DatasetError(f"cannot read dataset {path}: {exc}") from exc
-        exercises, source = _parse(raw, str(path)), str(path)
+        exercises, source = _parse(raw, str(path)), _display_path(path)
     if limit is not None:
         exercises = exercises[:limit]
     return LoadedDataset(exercises, source, hashlib.sha256(raw).hexdigest(), fallback)
